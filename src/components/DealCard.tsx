@@ -28,6 +28,7 @@ export function DealCard({ deal, store, rate = 5.75, viewMode = 'grid' }: DealCa
   const salePriceUSD = parseFloat(deal.salePrice);
   const normalPriceUSD = parseFloat(deal.normalPrice);
   const isFree = salePriceUSD === 0;
+  const isTopDeal = parseFloat(deal.dealRating || '0') >= 9.0;
 
   // Cotação centralizada
   const salePriceBRL = formatBRL(salePriceUSD, rate);

@@ -43,9 +43,15 @@ export function getActivationPlatform(storeID?: string, steamAppID?: string): Ac
   };
 }
 
+function withAffiliate(url: string, paramName: string, envValue?: string): string {
+  if (!envValue) return url;
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}${paramName}=${encodeURIComponent(envValue)}`;
+}
+
 /**
  * Resolve a URL direta da loja vendedora sem passar pelo redirect do CheapShark
- * e sem redirecionar outras lojas para a Steam.
+ * e sem redirecionar outras lojas para a Steam, aplicando tags de afiliado quando configuradas.
  */
 export function getDirectStoreUrl(
   _dealID: string,
@@ -63,19 +69,31 @@ export function getDirectStoreUrl(
     case '2': // GamersGate
       return `https://www.gamersgate.com/games/?query=${q}`;
     case '3': // GreenManGaming
-      return `https://www.greenmangaming.com/search?query=${q}`;
+      return withAffiliate(
+        `https://www.greenmangaming.com/search?query=${q}`,
+        'tap_a',
+        process.env.NEXT_PUBLIC_AFFILIATE_GMG
+      );
     case '7': // GOG
       return `https://www.gog.com/en/games?query=${q}`;
     case '8': // EA App (Origin)
     case 'ea':
       return `https://www.ea.com/games/library/pc-download?search=${q}`;
     case '11': // Humble Store
-      return `https://www.humblebundle.com/store/search?sort=bestselling&search=${q}`;
+      return withAffiliate(
+        `https://www.humblebundle.com/store/search?sort=bestselling&search=${q}`,
+        'partner',
+        process.env.NEXT_PUBLIC_AFFILIATE_HUMBLE
+      );
     case '13': // Ubisoft Connect (Uplay)
     case 'ubisoft':
       return `https://store.ubisoft.com/search?q=${q}`;
     case '15': // Fanatical
-      return `https://www.fanatical.com/en/search?search=${q}`;
+      return withAffiliate(
+        `https://www.fanatical.com/en/search?search=${q}`,
+        'ref',
+        process.env.NEXT_PUBLIC_AFFILIATE_FANATICAL
+      );
     case '21': // WinGameStore
       return `https://www.wingamestore.com/search/?SearchWord=${q}`;
     case '23': // GameBillet
@@ -91,9 +109,17 @@ export function getDirectStoreUrl(
     case '35': // DreamGame
       return `https://www.dreamgame.com/en/catalogsearch/result/?q=${q}`;
     case 'nuuvem':
-      return `https://www.nuuvem.com/br-pt/catalog/search/${q}`;
+      return withAffiliate(
+        `https://www.nuuvem.com/br-pt/catalog/search/${q}`,
+        'ref',
+        process.env.NEXT_PUBLIC_AFFILIATE_NUUVEM
+      );
     case 'eneba':
-      return `https://www.eneba.com/br/store/all?text=${q}`;
+      return withAffiliate(
+        `https://www.eneba.com/br/store/all?text=${q}`,
+        'af_id',
+        process.env.NEXT_PUBLIC_AFFILIATE_ENEBA
+      );
     default:
       return `https://www.google.com/search?q=${encodeURIComponent(`${gameTitle || ''} PC key`)}`;
   }

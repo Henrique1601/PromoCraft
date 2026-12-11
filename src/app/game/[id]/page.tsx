@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ExternalLink, History, Gamepad2, Cpu } from 'lucide-react';
@@ -14,6 +15,40 @@ import { fetchExtraStorePrices } from '@/lib/extraStores';
 
 interface GamePageProps {
   params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: GamePageProps): Promise<Metadata> {
+  const { id } = await params;
+  const [game, rate] = await Promise.all([fetchGameDetails(id), getUSDtoBRLRate()]);
+  if (!game || !game.info) {
+    return { title: 'Jogo não encontrado | PromoCraft' };
+  }
+
+  const bestDeal = [...game.deals].sort((a, b) => parseFloat(a.price) - parseFloat(b.price))[0];
+  const priceBRL = bestDeal ? (parseFloat(bestDeal.price) * rate).toFixed(2).replace('.', ',') : null;
+  const savings = bestDeal ? Math.round(parseFloat(bestDeal.savings)) : 0;
+
+  const title = priceBRL
+    ? `${game.info.title} por R$ ${priceBRL} (-${savings}%) | PromoCraft`
+    : `${game.info.title} | Comparador de Preços PromoCraft`;
+  const description = `Compare preços de ${game.info.title} em mais de 15 lojas oficiais. Menor preço histórico, compatibilidade Steam Deck e alertas de desconto.`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: game.info.thumb ? [{ url: game.info.thumb, alt: game.info.title }] : [],
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: game.info.thumb ? [game.info.thumb] : [],
+    },
+  };
 }
 
 export default async function GameDetailPage({ params }: GamePageProps) {
