@@ -19,6 +19,11 @@ export default async function HomePage() {
     getUSDtoBRLRate(),
   ]);
 
+  const steamAppIds = initialDeals
+    .filter((d) => d.storeID === '1' && d.steamAppID)
+    .map((d) => d.steamAppID as string);
+  const steamPrices = await fetchSteamBRPricesBatch(steamAppIds);
+
   return (
     <div className="relative min-h-screen">
       {/* Fundo Animado com GSAP: Orbes de Luz Atmosféricos e Cor Básica Profunda */}
@@ -78,7 +83,7 @@ export default async function HomePage() {
         </div>
 
         {/* 5. Feed de Promoções Reativo conectado à Sidebar Global */}
-        <DealsFeed initialDeals={initialDeals} stores={stores} rate={rate} />
+        <DealsFeed initialDeals={initialDeals} stores={stores} rate={rate} steamPrices={steamPrices} />
       </HomeShell>
 
       {/* Footer Gamer Elegante */}

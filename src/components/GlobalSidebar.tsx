@@ -23,6 +23,7 @@ import {
   X,
   Check,
   Bot,
+  Zap,
   Smartphone,
 } from 'lucide-react';
 import { Store } from '@/types/deals';
@@ -423,6 +424,19 @@ export function GlobalSidebar({
           <div className="flex items-center gap-2">
             <Heart className="h-4 w-4 text-emerald-400" />
             <span>Minha Wishlist & Alertas</span>
+          </div>
+        </Link>
+        <Link
+          href="/gratis"
+          className={`flex items-center justify-between rounded-xl px-3 py-2 font-bold transition ${
+            pathname === '/gratis'
+              ? 'bg-amber-400 text-zinc-950 font-bold'
+              : 'text-zinc-300 hover:bg-zinc-800/60 hover:text-amber-300'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            <Zap className="h-4 w-4 text-amber-400" />
+            <span>Jogos 100% Grátis</span>
           </div>
         </Link>
       </div>

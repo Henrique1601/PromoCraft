@@ -29,6 +29,7 @@ interface DealsFeedProps {
   initialDeals: Deal[];
   stores: Store[];
   rate?: number;
+  steamPrices?: Record<string, string>;
   hideSidebar?: boolean;
   initialFilters?: Partial<FilterState>;
 }
@@ -46,7 +47,7 @@ const INITIAL_FILTERS: FilterState = {
   topic: 'all',
 };
 
-export function DealsFeed({ initialDeals, stores, rate = 5.75, hideSidebar, initialFilters }: DealsFeedProps) {
+export function DealsFeed({ initialDeals, stores, rate = 5.75, steamPrices, hideSidebar, initialFilters }: DealsFeedProps) {
   const catalogContext = useCatalogFilters();
   const [deals, setDeals] = useState<Deal[]>(initialDeals);
   const [internalFilters, setInternalFilters] = useState<FilterState>(() => ({
@@ -450,6 +451,7 @@ export function DealsFeed({ initialDeals, stores, rate = 5.75, hideSidebar, init
                     store={storeMap.get(deal.storeID)}
                     rate={rate}
                     viewMode={viewMode}
+                    steamPriceBRL={deal.steamAppID ? steamPrices?.[deal.steamAppID] : undefined}
                   />
                 </div>
               ))}

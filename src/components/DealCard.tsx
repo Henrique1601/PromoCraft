@@ -22,7 +22,6 @@ interface DealCardProps {
 }
 
 export function DealCard({ deal, store, rate = 5.75, viewMode = 'grid', steamPriceBRL }: DealCardProps) {
-  const [imgError, setImgError] = React.useState(false);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
 
@@ -32,8 +31,13 @@ export function DealCard({ deal, store, rate = 5.75, viewMode = 'grid', steamPri
   const isFree = salePriceUSD === 0;
   const isTopDeal = parseFloat(deal.dealRating || '0') >= 9.0;
 
-  // Cotação centralizada
+  // Cotação centralizada (ou preço oficial Steam BR quando disponível)
   const salePriceBRL = formatBRL(salePriceUSD, rate);
+  const displayPrice = isFree
+    ? 'GRÁTIS'
+    : deal.storeID === '1' && steamPriceBRL
+    ? steamPriceBRL
+    : `R$ ${salePriceBRL}`;
   const normalPriceBRL = formatBRL(normalPriceUSD, rate);
   const salePriceBRLNum = salePriceUSD * rate;
 
@@ -155,7 +159,7 @@ export function DealCard({ deal, store, rate = 5.75, viewMode = 'grid', steamPri
                 </span>
               )}
               <span className="text-lg font-black text-emerald-400 tracking-tight">
-                {isFree ? 'GRÁTIS' : `R$ ${salePriceBRL}`}
+                {displayPrice}
               </span>
               {!isFree && (
                 <span className="block text-[10px] text-zinc-400 font-medium">
@@ -231,7 +235,7 @@ export function DealCard({ deal, store, rate = 5.75, viewMode = 'grid', steamPri
             <div className="mt-2.5 flex items-center justify-between border-t border-zinc-800/80 pt-2">
               <div>
                 <span className="text-xs font-black text-emerald-400">
-                  {isFree ? 'GRÁTIS' : `R$ ${salePriceBRL}`}
+                  {displayPrice}
                 </span>
               </div>
 
@@ -376,7 +380,7 @@ export function DealCard({ deal, store, rate = 5.75, viewMode = 'grid', steamPri
                   )}
                   <div className="flex items-baseline gap-1.5">
                     <span className="text-xl font-black text-emerald-400 tracking-tight">
-                      {isFree ? 'GRÁTIS' : `R$ ${salePriceBRL}`}
+                      {displayPrice}
                     </span>
                   </div>
                 </div>
