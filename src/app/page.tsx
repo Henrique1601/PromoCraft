@@ -1,5 +1,6 @@
 import { fetchDeals, fetchStores } from '@/lib/cheapshark';
 import { getUSDtoBRLRate } from '@/lib/currency';
+import { fetchSteamBRPricesBatch } from '@/lib/steamPrice';
 import { DealsFeed } from '@/components/DealsFeed';
 import { HeroShowcase } from '@/components/HeroShowcase';
 import { TopicsShelf } from '@/components/TopicsShelf';

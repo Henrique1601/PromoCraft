@@ -18,9 +18,11 @@ interface DealCardProps {
   store?: Store;
   rate?: number;
   viewMode?: 'grid' | 'compact' | 'list';
+  steamPriceBRL?: string;
 }
 
-export function DealCard({ deal, store, rate = 5.75, viewMode = 'grid' }: DealCardProps) {
+export function DealCard({ deal, store, rate = 5.75, viewMode = 'grid', steamPriceBRL }: DealCardProps) {
+  const [imgError, setImgError] = React.useState(false);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
 
