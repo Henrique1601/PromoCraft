@@ -13,6 +13,7 @@ import { getUSDtoBRLRate } from '@/lib/currency';
 import { getStoreCoupon } from '@/lib/coupons';
 import { fetchSteamDeckStatus } from '@/lib/steamdeck';
 import { fetchExtraStorePrices } from '@/lib/extraStores';
+import { fetchSteamBRPrice } from '@/lib/steamPrice';
 
 interface GamePageProps {
   params: Promise<{ id: string }>;
@@ -64,9 +65,10 @@ export default async function GameDetailPage({ params }: GamePageProps) {
     notFound();
   }
 
-  const [steamDeck, extraStores] = await Promise.all([
+  const [steamDeck, extraStores, steamBR] = await Promise.all([
     fetchSteamDeckStatus(game.info.steamAppID),
     fetchExtraStorePrices(game.info.title),
+    fetchSteamBRPrice(game.info.steamAppID),
   ]);
 
   const storeMap = new Map();
@@ -210,12 +212,24 @@ export default async function GameDetailPage({ params }: GamePageProps) {
 
         {/* Store Comparison Table */}
         <div className="mt-8">
-          <h2 className="text-lg font-bold text-zinc-100 mb-4 flex items-center gap-2">
-            <span>Preço Atual em Todas as Lojas Oficiais</span>
-            <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
-              {sortedDeals.length} lojas monitoradas
-            </span>
-          </h2>
+          <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h2 className="text-lg font-bold text-zinc-100 flex items-center gap-2">
+              <span>Preço Atual em Todas as Lojas Oficiais</span>
+              <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
+                {sortedDeals.length} lojas monitoradas
+              </span>
+            </h2>
+            {steamBR ? (
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs font-semibold text-sky-300">
+                🇧🇷 Steam BR Real: {steamBR.finalFormatted}
+                {steamBR.discountPercent > 0 ? ` (-${steamBR.discountPercent}%)` : ''}
+              </span>
+            ) : (
+              <span className="text-[11px] text-zinc-500">
+                Valores em lojas internacionais convertidos de USD → BRL.
+              </span>
+            )}
+          </div>
 
           <div className="overflow-x-auto rounded-2xl border border-zinc-800/80 bg-zinc-900/30">
             <table className="w-full text-left text-sm">
@@ -296,14 +310,25 @@ export default async function GameDetailPage({ params }: GamePageProps) {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <div className="flex flex-col">
-                          <span className={`text-base font-bold ${isBestDeal ? 'text-emerald-400' : 'text-zinc-100'}`}>
-                            R$ {priceBRL}
-                          </span>
-                          <span className="text-[10px] text-zinc-500">
-                            ${priceUSD.toFixed(2)} USD
-                          </span>
-                        </div>
+                        {deal.storeID === '1' && steamBR ? (
+                          <div className="flex flex-col">
+                            <span className={`text-base font-bold ${isBestDeal ? 'text-emerald-400' : 'text-zinc-100'}`}>
+                              {steamBR.finalFormatted}
+                            </span>
+                            <span className="text-[10px] text-sky-400">
+                              🇧🇷 Preço oficial Steam BR
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col">
+                            <span className={`text-base font-bold ${isBestDeal ? 'text-emerald-400' : 'text-zinc-100'}`}>
+                              R$ {priceBRL}
+                            </span>
+                            <span className="text-[10px] text-zinc-500">
+                              ${priceUSD.toFixed(2)} USD (estimado)
+                            </span>
+                          </div>
+                        )}
                       </td>
 
                       <td className="px-4 py-3.5 sm:px-6 text-right">
