@@ -7,6 +7,7 @@ import { WishlistButton } from '@/components/WishlistButton';
 import { PriceHistoryChart } from '@/components/PriceHistoryChart';
 import { AiBuyAdvisor } from '@/components/AiBuyAdvisor';
 import { CouponBadge } from '@/components/CouponBadge';
+import { ShareOfferButton } from '@/components/ShareOfferButton';
 import { getDirectStoreUrl, getActivationPlatform } from '@/lib/links';
 import { getUSDtoBRLRate } from '@/lib/currency';
 import { getStoreCoupon } from '@/lib/coupons';
@@ -79,10 +80,30 @@ export default async function GameDetailPage({ params }: GamePageProps) {
   const sortedDeals = [...game.deals].sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
   const bestDeal = sortedDeals[0];
   const bestCurrentPrice = bestDeal?.price || '0';
+  const bestPriceBRL = (parseFloat(bestCurrentPrice) * USD_TO_BRL).toFixed(2).replace('.', ',');
   const bestSavings = bestDeal ? Math.round(parseFloat(bestDeal.savings)) : 0;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: game.info.title,
+    image: game.info.thumb,
+    description: `Compare preços de ${game.info.title} para PC em lojas oficiais.`,
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'BRL',
+      lowPrice: (parseFloat(bestCurrentPrice) * USD_TO_BRL).toFixed(2),
+      offerCount: sortedDeals.length,
+      availability: 'https://schema.org/InStock',
+    },
+  };
 
   return (
     <div className="min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Top Bar */}
       <header className="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
@@ -143,6 +164,12 @@ export default async function GameDetailPage({ params }: GamePageProps) {
               cheapestPriceEver={cheapestEverUSD.toString()}
               currentBestPrice={bestCurrentPrice}
               rate={rate}
+            />
+            <ShareOfferButton
+              title={game.info.title}
+              priceBRL={bestPriceBRL}
+              savings={bestSavings}
+              gameID={id}
             />
           </div>
         </div>
